@@ -2,106 +2,64 @@
 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="650"
+mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="700"
 x:Class="ychebnay_pr_kr_itog.MainWindow"
 Title="Итоги контрольной работы"
 Foreground="Black">
-    <Grid RowDefinitions="Auto,*">
 
-        <StackPanel Grid.Row="0" Background="LightSeaGreen">
-            <TextBlock Margin="10"
-                       FontSize="18"
-                       FontWeight="Bold"
-                       Text="Итоги контрольной"/>
+<Grid RowDefinitions="Auto,Auto,*">
+
+    <Menu Grid.Row="0" Background="LightSeaGreen">
+        <MenuItem Header="Расчёт">
+            <MenuItem Header="Средний балл группы" Click="Average_Click"/>
+            <MenuItem Header="Доля отличников и хорошистов" Click="Excellent_Click"/>
+            <MenuItem Header="Неуспевающие" Click="Failed_Click"/>
+        </MenuItem>
+        <MenuItem Header="Ввод данных">
+            <MenuItem Header="Очистить поля" Click="Clear_Click"/>
+        </MenuItem>
+        <MenuItem Header="Настройки"/>
+        <MenuItem Header="Справка"/>
+    </Menu>
+
+    <StackPanel x:Name="ToolBarPanel" Grid.Row="1" Orientation="Horizontal" Background="LightSeaGreen" Spacing="15" Margin="5" HorizontalAlignment="Left">
+        <Button Content="Средний балл"  Click="Average_Click"/>
+        <Button Content="Отличники и хорошисты"  Click="Excellent_Click"/>
+        <Button Content="Неуспевающие"  Click="Failed_Click"/>
+    </StackPanel>
+
+    <Grid Grid.Row="2" Background="LightBlue">
+        <StackPanel Margin="20" Spacing="10" Width="400" HorizontalAlignment="Center" VerticalAlignment="Center">
+
+            <Grid ColumnDefinitions="190,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="10" ColumnSpacing="10">
+                <Label Grid.Row="0" Grid.Column="0" Content="Номер группы:"/>
+                <TextBox x:Name="GroupInput" Grid.Row="0" Grid.Column="1"/>
+
+                <Label Grid.Row="1" Grid.Column="0" Content="Количество пятёрок:"/>
+                <TextBox x:Name="FiveInput" Grid.Row="1" Grid.Column="1"/>
+
+                <Label Grid.Row="2" Grid.Column="0" Content="Количество четвёрок:"/>
+                <TextBox x:Name="FourInput" Grid.Row="2" Grid.Column="1"/>
+
+                <Label Grid.Row="3" Grid.Column="0" Content="Количество троек:"/>
+                <TextBox x:Name="ThreeInput" Grid.Row="3" Grid.Column="1"/>
+
+                <Label Grid.Row="4" Grid.Column="0" Content="Количество двоек:"/>
+                <TextBox x:Name="TwoInput" Grid.Row="4" Grid.Column="1"/>
+            </Grid>
+
+            <CheckBox x:Name="RoundCheckBox" Content="Округлить средний балл до 1 знака"/>
+
+            <Button Height="35" Width="130" HorizontalAlignment="Center" Content="Рассчитать" Click="Calculate_Click"/>
+
+            <TextBlock FontSize="16" FontWeight="Bold" Text="Результат:"/>
+
+            <Border Background="White" CornerRadius="5" Padding="10" MinHeight="70">
+                <TextBlock x:Name="ResultText" FontSize="15" Text="Здесь будет отображаться результат" TextWrapping="Wrap"/>
+            </Border>
+
         </StackPanel>
-
-        <Grid Grid.Row="1" Background="LightBlue">
-            <StackPanel Margin="20" Spacing="10" Width="400"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center">
-
-
-                <Grid ColumnDefinitions="190,*"
-                      RowDefinitions="Auto,Auto,Auto,Auto,Auto"
-                      RowSpacing="10"
-                      ColumnSpacing="10">
-
-                    <Label Grid.Row="0" Grid.Column="0"
-                           Content="Номер группы:"/>
-
-                    <TextBox x:Name="GroupInput"
-                             Grid.Row="0" Grid.Column="1"/>
-
-                    <Label Grid.Row="1" Grid.Column="0"
-                           Content="Количество пятёрок:"/>
-
-                    <TextBox x:Name="FiveInput"
-                             Grid.Row="1" Grid.Column="1"/>
-
-                    <Label Grid.Row="2" Grid.Column="0"
-                           Content="Количество четвёрок:"/>
-
-                    <TextBox x:Name="FourInput"
-                             Grid.Row="2" Grid.Column="1"/>
-
-                    <Label Grid.Row="3" Grid.Column="0"
-                           Content="Количество троек:"/>
-
-                    <TextBox x:Name="ThreeInput"
-                             Grid.Row="3" Grid.Column="1"/>
-
-                    <Label Grid.Row="4" Grid.Column="0"
-                           Content="Количество двоек:"/>
-
-                    <TextBox x:Name="TwoInput"
-                             Grid.Row="4" Grid.Column="1"/>
-
-                </Grid>
-
-                <TextBlock FontSize="16"
-                           FontWeight="Bold"
-                           Text="Выберите расчёт:"/>
-
-                <RadioButton x:Name="AverageRadio"
-                             GroupName="Calculation"
-                             Content="Средний балл группы"
-                             IsChecked="True"/>
-
-                <RadioButton x:Name="ExcellentRadio"
-                             GroupName="Calculation"
-                             Content="Доля отличников и хорошистов (%)"/>
-
-                <RadioButton x:Name="FailedRadio"
-                             GroupName="Calculation"
-                             Content="Количество и доля неуспевающих (%)"/>
-
-                <CheckBox x:Name="RoundCheckBox"
-                          Content="Округлить средний балл до 1 знака"/>
-
-
-                <Button Height="35"
-                        Width="130"
-                        HorizontalAlignment="Center"
-                        Content="Рассчитать"
-                        Click="Calculate_Click"/>
-
-                <TextBlock FontSize="16"
-                           FontWeight="Bold"
-                           Text="Результат:"/>
-
-                <Border Background="White"
-                        CornerRadius="5"
-                        Padding="10"
-                        MinHeight="70">
-
-                    <TextBlock x:Name="ResultText"
-                               FontSize="15"
-                               Text="Здесь будет отображаться результат"
-                               TextWrapping="Wrap"/>
-
-                </Border>
-
-            </StackPanel>
-        </Grid>
     </Grid>
+</Grid>
+
 </Window>
