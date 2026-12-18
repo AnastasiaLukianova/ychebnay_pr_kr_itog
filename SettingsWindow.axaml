@@ -1,0 +1,38 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="ychebnay_pr_kr_itog.SettingsWindow"
+        Title="Настройки"
+        Width="500"
+        Height="500"
+        WindowStartupLocation="CenterOwner"
+        Foreground="Black">
+
+    <Grid Background="LightBlue">
+        <StackPanel Margin="20" Spacing="12">
+
+            <TextBlock Text="Настройки приложения"
+                       FontSize="18"
+                       FontWeight="Bold"
+                       HorizontalAlignment="Center"/>
+
+            <TextBlock Text="Ширина главного окна:"/>
+
+            <RadioButton x:Name="Width800" GroupName="Width" Content="800 пикселей"/>
+            <RadioButton x:Name="Width900" GroupName="Width" Content="900 пикселей"/>
+            <RadioButton x:Name="Width1000" GroupName="Width" Content="1000 пикселей"/>
+
+            <TextBlock Text="Цвет основного фона:" FontWeight="Bold"/>
+
+            <RadioButton x:Name="BlueColor" GroupName="Color" Content="Голубой "/>
+            <RadioButton x:Name="YellowColor" GroupName="Color" Content="Светло-жёлтый "/>
+            <RadioButton x:Name="LavenderColor" GroupName="Color" Content="Лавандовый "/>
+            <RadioButton x:Name="CyanColor" GroupName="Color" Content="Светло-бирюзовый "/>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10">
+                <Button Content="Применить" Click="Apply_Click"/>
+                <Button Content="Отмена" Click="Cancel_Click"/>
+            </StackPanel>
+
+        </StackPanel>
+    </Grid>
+</Window>

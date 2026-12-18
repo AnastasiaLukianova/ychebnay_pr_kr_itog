@@ -18,7 +18,7 @@ Foreground="Black">
         <MenuItem Header="Ввод данных">
             <MenuItem Header="Очистить поля" Click="Clear_Click"/>
         </MenuItem>
-        <MenuItem Header="Настройки"/>
+        <MenuItem Header="Настройки" Click="Settings_Click"/>
         <MenuItem Header="Справка"/>
     </Menu>
 
@@ -28,7 +28,7 @@ Foreground="Black">
         <Button Content="Неуспевающие"  Click="Failed_Click"/>
     </StackPanel>
 
-    <Grid Grid.Row="2" Background="LightBlue">
+    <Grid x:Name="MainBackground" Grid.Row="2" Background="LightBlue">
         <StackPanel Margin="20" Spacing="10" Width="400" HorizontalAlignment="Center" VerticalAlignment="Center">
 
             <Grid ColumnDefinitions="190,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="10" ColumnSpacing="10">
@@ -48,9 +48,7 @@ Foreground="Black">
                 <TextBox x:Name="TwoInput" Grid.Row="4" Grid.Column="1"/>
             </Grid>
 
-            <CheckBox x:Name="RoundCheckBox" Content="Округлить средний балл до 1 знака"/>
-
-            <Button Height="35" Width="130" HorizontalAlignment="Center" Content="Рассчитать" Click="Calculate_Click"/>
+            <CheckBox x:Name="RoundCheckBox" Content="Округлить средний балл до 1 знака" Foreground="Black"/>
 
             <TextBlock FontSize="16" FontWeight="Bold" Text="Результат:"/>
 

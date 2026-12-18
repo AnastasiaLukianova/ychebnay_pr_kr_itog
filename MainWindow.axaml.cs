@@ -1,18 +1,36 @@
 ﻿using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using System;
+using System.IO;
+using System.Globalization;
 
 namespace ychebnay_pr_kr_itog;
 
 public partial class MainWindow : Window
 {
     private string selectedOperation = "Average";
+    private string selectedColor = "LightBlue";
+    private string SettingsFile => Path.Combine(AppContext.BaseDirectory, "settings.txt");
 
     public MainWindow()
     {
         InitializeComponent();
-    }
 
+        if (File.Exists(SettingsFile))
+        {
+            string[] settings = File.ReadAllLines(SettingsFile);
+
+            if (settings.Length >= 2)
+            {
+                if (double.TryParse(settings[0], System.Globalization.CultureInfo.InvariantCulture, out double width))
+                    Width = width;
+
+                selectedColor = settings[1];
+                MainBackground.Background = Brush.Parse(selectedColor);
+            }
+        }
+    }
     private void Calculate_Click(object? sender, RoutedEventArgs e)
     {
         string group = GroupInput.Text ?? "";
@@ -92,5 +110,29 @@ public partial class MainWindow : Window
         RoundCheckBox.IsChecked = false;
         selectedOperation = "Average";
         ResultText.Text = "Здесь будет отображаться результат";
+    }
+    private async void Settings_Click(object? sender, RoutedEventArgs e)
+    {
+        SettingsWindow settings = new SettingsWindow(Width, selectedColor);
+        AppSettings? result = await settings.ShowDialog<AppSettings?>(this);
+
+        if (result != null)
+        {
+            Width = result.Width;
+            selectedColor = result.BackgroundColor;
+            MainBackground.Background = Brush.Parse(selectedColor);
+
+            File.WriteAllLines(SettingsFile, new[]
+            {
+            Width.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            selectedColor
+        });
+
+        }
+    }
+
+    private void SaveSettings()
+    {
+        File.WriteAllText(SettingsFile, Width.ToString(CultureInfo.InvariantCulture));
     }
 }
