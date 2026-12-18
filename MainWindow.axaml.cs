@@ -4,18 +4,25 @@ using Avalonia.Media;
 using System;
 using System.IO;
 using System.Globalization;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
+using System.Windows.Input;
 
 namespace ychebnay_pr_kr_itog;
 
 public partial class MainWindow : Window
 {
-    private string selectedOperation = "Average";
     private string selectedColor = "LightBlue";
     private string SettingsFile => Path.Combine(AppContext.BaseDirectory, "settings.txt");
+
+    private MainWindowViewModel viewModel;
 
     public MainWindow()
     {
         InitializeComponent();
+
+        viewModel = new MainWindowViewModel();
+        DataContext = viewModel;
 
         if (File.Exists(SettingsFile))
         {
@@ -23,7 +30,7 @@ public partial class MainWindow : Window
 
             if (settings.Length >= 2)
             {
-                if (double.TryParse(settings[0], System.Globalization.CultureInfo.InvariantCulture, out double width))
+                if (double.TryParse(settings[0], CultureInfo.InvariantCulture, out double width))
                     Width = width;
 
                 selectedColor = settings[1];
@@ -31,86 +38,7 @@ public partial class MainWindow : Window
             }
         }
     }
-    private void Calculate_Click(object? sender, RoutedEventArgs e)
-    {
-        string group = GroupInput.Text ?? "";
 
-        if (string.IsNullOrWhiteSpace(group))
-        {
-            ResultText.Text = "Ошибка: введите номер группы!";
-            return;
-        }
-
-        if (!int.TryParse(FiveInput.Text, out int five) || !int.TryParse(FourInput.Text, out int four) || !int.TryParse(ThreeInput.Text, out int three) || !int.TryParse(TwoInput.Text, out int two))
-        {
-            ResultText.Text = "Ошибка: введите целые числа!";
-            return;
-        }
-
-        if (five < 0 || four < 0 || three < 0 || two < 0)
-        {
-            ResultText.Text = "Ошибка: количество оценок не может быть отрицательным!";
-            return;
-        }
-
-        int total = five + four + three + two;
-
-        if (total == 0)
-        {
-            ResultText.Text = "Ошибка: количество оценок должно быть больше нуля!";
-            return;
-        }
-
-        double average = (five * 5 + four * 4 + three * 3 + two * 2) / (double)total;
-        double excellent = (double)(five + four) / total * 100;
-        double failedPercent = (double)two / total * 100;
-
-        if (selectedOperation == "Average")
-        {
-            if (RoundCheckBox.IsChecked == true)
-                ResultText.Text = $"Группа: {group}\nСредний балл: {Math.Round(average, 1):F1}";
-            else
-                ResultText.Text = $"Группа: {group}\nСредний балл: {average:F2}";
-        }
-        else if (selectedOperation == "Excellent")
-        {
-            ResultText.Text = $"Группа: {group}\nДоля отличников и хорошистов: {excellent:F2}%";
-        }
-        else if (selectedOperation == "Failed")
-        {
-            ResultText.Text = $"Группа: {group}\nКоличество неуспевающих: {two}\nДоля неуспевающих: {failedPercent:F2}%";
-        }
-    }
-
-    private void Average_Click(object? sender, RoutedEventArgs e)
-    {
-        selectedOperation = "Average";
-        Calculate_Click(sender, e);
-    }
-
-    private void Excellent_Click(object? sender, RoutedEventArgs e)
-    {
-        selectedOperation = "Excellent";
-        Calculate_Click(sender, e);
-    }
-
-    private void Failed_Click(object? sender, RoutedEventArgs e)
-    {
-        selectedOperation = "Failed";
-        Calculate_Click(sender, e);
-    }
-
-    private void Clear_Click(object? sender, RoutedEventArgs e)
-    {
-        GroupInput.Text = "";
-        FiveInput.Text = "";
-        FourInput.Text = "";
-        ThreeInput.Text = "";
-        TwoInput.Text = "";
-        RoundCheckBox.IsChecked = false;
-        selectedOperation = "Average";
-        ResultText.Text = "Здесь будет отображаться результат";
-    }
     private async void Settings_Click(object? sender, RoutedEventArgs e)
     {
         SettingsWindow settings = new SettingsWindow(Width, selectedColor);
@@ -124,15 +52,153 @@ public partial class MainWindow : Window
 
             File.WriteAllLines(SettingsFile, new[]
             {
-            Width.ToString(System.Globalization.CultureInfo.InvariantCulture),
-            selectedColor
-        });
-
+                Width.ToString(CultureInfo.InvariantCulture),
+                selectedColor
+            });
         }
     }
+}
 
-    private void SaveSettings()
+public class MainWindowViewModel : INotifyPropertyChanged
+{
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    private string group = "";
+    private string five = "";
+    private string four = "";
+    private string three = "";
+    private string two = "";
+    private bool roundAverage;
+    private string resultText = "Введите данные для расчёта.";
+
+    public string Group
     {
-        File.WriteAllText(SettingsFile, Width.ToString(CultureInfo.InvariantCulture));
+        get => group;
+        set { group = value; OnPropertyChanged(); Calculate(); }
+    }
+
+    public string Five
+    {
+        get => five;
+        set { five = value; OnPropertyChanged(); Calculate(); }
+    }
+
+    public string Four
+    {
+        get => four;
+        set { four = value; OnPropertyChanged(); Calculate(); }
+    }
+
+    public string Three
+    {
+        get => three;
+        set { three = value; OnPropertyChanged(); Calculate(); }
+    }
+
+    public string Two
+    {
+        get => two;
+        set { two = value; OnPropertyChanged(); Calculate(); }
+    }
+
+    public bool RoundAverage
+    {
+        get => roundAverage;
+        set { roundAverage = value; OnPropertyChanged(); Calculate(); }
+    }
+
+    public string ResultText
+    {
+        get => resultText;
+        set { resultText = value; OnPropertyChanged(); }
+    }
+
+    public ICommand ClearCommand { get; }
+
+    public MainWindowViewModel()
+    {
+        ClearCommand = new RelayCommand(Clear);
+    }
+
+    private void Calculate()
+    {
+        if (string.IsNullOrWhiteSpace(Group))
+        {
+            ResultText = "Введите номер группы.";
+            return;
+        }
+
+        if (!int.TryParse(Five == "" ? "0" : Five, out int f) ||
+            !int.TryParse(Four == "" ? "0" : Four, out int fo) ||
+            !int.TryParse(Three == "" ? "0" : Three, out int t) ||
+            !int.TryParse(Two == "" ? "0" : Two, out int tw))
+        {
+            ResultText = "Введите целые числа.";
+            return;
+        }
+
+        if (f < 0 || fo < 0 || t < 0 || tw < 0)
+        {
+            ResultText = "Количество оценок не может быть отрицательным.";
+            return;
+        }
+
+        int total = f + fo + t + tw;
+
+        if (total == 0)
+        {
+            ResultText = "Количество оценок должно быть больше нуля.";
+            return;
+        }
+        double average = (f * 5 + fo * 4 + t * 3 + tw * 2) / (double)total;
+        double excellent = (double)(f + fo) / total * 100;
+        double failedPercent = (double)tw / total * 100;
+
+        string averageText = RoundAverage
+            ? Math.Round(average, 1).ToString("F1")
+            : average.ToString("F2");
+
+        ResultText =
+            $"Группа: {Group}\n\n" +
+            $"Средний балл: {averageText}\n\n" +
+            $"Отличники и хорошисты: {f + fo}\n" +
+            $"Доля отличников и хорошистов: {excellent:F2}%\n\n" +
+            $"Неуспевающие: {tw}\n" +
+            $"Доля неуспевающих: {failedPercent:F2}%\n\n" ;
+    }
+
+    private void Clear()
+    {
+        Group = "";
+        Five = "";
+        Four = "";
+        Three = "";
+        Two = "";
+        RoundAverage = false;
+        ResultText = "Введите данные для расчёта.";
+    }
+
+    private void OnPropertyChanged([CallerMemberName] string? propertyName = null)
+    {
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+    }
+}
+
+public class RelayCommand : ICommand
+{
+    private readonly Action execute;
+
+    public event EventHandler? CanExecuteChanged;
+
+    public RelayCommand(Action execute)
+    {
+        this.execute = execute;
+    }
+
+    public bool CanExecute(object? parameter) => true;
+
+    public void Execute(object? parameter)
+    {
+        execute();
     }
 }
