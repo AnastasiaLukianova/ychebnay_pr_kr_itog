@@ -2,58 +2,59 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:vm="using:ychebnay_pr_kr_itog"
+        xmlns:local="using:ychebnay_pr_kr_itog"
         mc:Ignorable="d"
-        x:DataType="vm:MainWindowViewModel"
+        x:DataType="local:MainWindow"
+        x:CompileBindings="True"
         d:DesignWidth="800" d:DesignHeight="700"
         x:Class="ychebnay_pr_kr_itog.MainWindow"
         Title="Итоги контрольной работы"
         Foreground="Black">
 
-    <Grid RowDefinitions="Auto,*">
+<Grid RowDefinitions="Auto,*">
 
-        <Menu Grid.Row="0" Background="LightSeaGreen">
-            <MenuItem Header="Ввод данных">
-                <MenuItem Header="Очистить поля" Command="{Binding ClearCommand}"/>
-            </MenuItem>
-            <MenuItem Header="Настройки" Click="Settings_Click"/>
-            <MenuItem Header="Справка"/>
-        </Menu>
+    <Menu Grid.Row="0" Background="LightSeaGreen">
+        <MenuItem Header="Расчёт">
+            <MenuItem Header="Средний балл группы" Command="{Binding AverageCommand}"/>
+            <MenuItem Header="Доля отличников и хорошистов" Command="{Binding ExcellentCommand}"/>
+            <MenuItem Header="Неуспевающие" Command="{Binding FailedCommand}"/>
+        </MenuItem>
+        <MenuItem Header="Настройки" Command="{Binding SettingsCommand}"/>
 
-        <Grid x:Name="MainBackground" Grid.Row="1" Background="LightBlue">
-            <StackPanel Margin="20" Spacing="10" Width="400" HorizontalAlignment="Center" VerticalAlignment="Center">
+    </Menu>
 
-                <TextBlock FontSize="18" FontWeight="Bold" Text="Итоги контрольной работы" HorizontalAlignment="Center"/>
+    <Grid x:Name="MainBackground" Grid.Row="1" Background="LightBlue">
+        <StackPanel Margin="20" Spacing="10" Width="400" HorizontalAlignment="Center" VerticalAlignment="Center">
 
-                <Grid ColumnDefinitions="190,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="10" ColumnSpacing="10">
+            <Grid ColumnDefinitions="190,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="10" ColumnSpacing="10">
+                <Label Grid.Row="0" Grid.Column="0" Content="Номер группы:"/>
+                <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Group, UpdateSourceTrigger=PropertyChanged}"/>
 
-                    <Label Grid.Row="0" Grid.Column="0" Content="Номер группы:"/>
-                    <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Group, UpdateSourceTrigger=PropertyChanged}"/>
+                <Label Grid.Row="1" Grid.Column="0" Content="Количество пятёрок:"/>
+                <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Five, UpdateSourceTrigger=PropertyChanged}"/>
 
-                    <Label Grid.Row="1" Grid.Column="0" Content="Количество пятёрок:"/>
-                    <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Five, UpdateSourceTrigger=PropertyChanged}"/>
+                <Label Grid.Row="2" Grid.Column="0" Content="Количество четвёрок:"/>
+                <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Four, UpdateSourceTrigger=PropertyChanged}"/>
 
-                    <Label Grid.Row="2" Grid.Column="0" Content="Количество четвёрок:"/>
-                    <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Four, UpdateSourceTrigger=PropertyChanged}"/>
+                <Label Grid.Row="3" Grid.Column="0" Content="Количество троек:"/>
+                <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Three, UpdateSourceTrigger=PropertyChanged}"/>
 
-                    <Label Grid.Row="3" Grid.Column="0" Content="Количество троек:"/>
-                    <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Three, UpdateSourceTrigger=PropertyChanged}"/>
+                <Label Grid.Row="4" Grid.Column="0" Content="Количество двоек:"/>
+                <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Two, UpdateSourceTrigger=PropertyChanged}"/>
+            </Grid>
 
-                    <Label Grid.Row="4" Grid.Column="0" Content="Количество двоек:"/>
-                    <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Two, UpdateSourceTrigger=PropertyChanged}"/>
+            <CheckBox Content="Округлить средний балл до 1 знака"
+                      Foreground="Black"
+                      IsChecked="{Binding RoundAverage}"/>
 
-                </Grid>
+            <TextBlock FontSize="16" FontWeight="Bold" Text="Результат:"/>
 
-                <CheckBox Content="Округлить средний балл до 1 знака"
-                          IsChecked="{Binding RoundAverage, Mode=TwoWay}" Foreground="Black"/>
+            <Border Background="White" CornerRadius="5" Padding="10" MinHeight="70">
+                <TextBlock FontSize="15" Text="{Binding ResultText}" TextWrapping="Wrap"/>
+            </Border>
 
-                <TextBlock FontSize="16" FontWeight="Bold" Text="Результат:"/>
-
-                <Border Background="White" CornerRadius="5" Padding="10" MinHeight="120">
-                    <TextBlock FontSize="15" Text="{Binding ResultText}" TextWrapping="Wrap"/>
-                </Border>
-
-            </StackPanel>
-        </Grid>
+        </StackPanel>
     </Grid>
+</Grid>
+
 </Window>
